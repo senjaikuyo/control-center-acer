@@ -11,7 +11,7 @@ This is an estimate, because no model has been tested with this app.
 
 | Laptop | Expectation |
 |---|---|
-| Acer Aspire 7 A715-59G | Likely. [Another project](https://github.com/ZarXD/acer-control-center) reports that the same driver works on it. |
+| Acer Aspire 7 A715-59G | Likely. [Another project](https://github.com/ZarXD/acer-control-center) reports that the same driver works on it. Acer lists a 1 zone RGB keyboard, so expect Static and Breathe only. |
 | Acer Aspire 7 A715-79G | Unknown. [Another project](https://github.com/shrey457/Acer-Control-Center) supports it with a different method. |
 | Other Clevo laptops | Possible. |
 | Acer Nitro and Predator, ASUS, Lenovo, HP, Dell, MSI | No. Their hardware is different. |
