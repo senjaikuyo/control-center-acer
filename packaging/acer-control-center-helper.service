@@ -1,0 +1,18 @@
+[Unit]
+Description=Acer Control Center hardware helper
+After=systemd-modules-load.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/acer-control-center/helper/daemon.py
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=acer-control-center
+StateDirectory=acer-control-center
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+
+[Install]
+WantedBy=multi-user.target

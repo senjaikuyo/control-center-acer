@@ -37,24 +37,44 @@ Specifically tested and optimized for:
 
 ---
 
-## Prerequisites (Arch Linux)
+## Rebuild in progress
 
-Ensure `tuxedo-drivers-dkms` and `tailord` are installed and running:
+The interface is being rebuilt. The new hardware layer (`src/hw`, `src/helper`)
+is ready and tested against fake hardware only. The old GTK interface (`src/ui`)
+still runs on `tailord` and does not use it yet.
+
+## Prerequisites (Arch Linux, KDE Plasma 6)
 
 ```bash
-# 1. Add repository to /etc/pacman.conf
-[tuxedo-repo]
-SigLevel = Optional TrustAll
-Server = https://raw.githubusercontent.com/atul977/Aspire-A715-79G-LinuxPackages/gh-pages/
-
-# 2. Install packages
-sudo pacman -Syy tuxedo-drivers-dkms tailord
-
-# 3. Enable daemon
-sudo systemctl enable --now tailord.service
+yay -S tuxedo-drivers-dkms linux-headers
 ```
 
----
+Use the headers that match your kernel (for example `linux-zen-headers`).
+
+Check what your laptop supports. This reads only and changes nothing:
+
+```bash
+sudo modprobe ec_sys
+```
+
+```bash
+sudo python3 scripts/check_hardware.py
+```
+
+Install the root helper for the new hardware layer. It replaces `tailord` for
+fan and power control, so stop `tailord` first. The old interface then loses its
+controls:
+
+```bash
+sudo ./packaging/install-helper.sh
+```
+
+The old interface needs `tailord`, which you build from
+[tuxedo-rs](https://github.com/AaronErhardt/tuxedo-rs). According to the
+`tailord` source, a manual or turbo fan speed set there lasts one second before
+the automatic curve returns.
+
+Run the tests with `pytest tests`.
 
 ## Installation
 
