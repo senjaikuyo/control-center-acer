@@ -25,6 +25,10 @@ for package in hw helper; do
 done
 install -m 0644 "$src/packaging/acer-control-center-helper.service" /etc/systemd/system/
 
+# Fan RPM is read through ec_sys, which stays read-only unless asked otherwise.
+echo ec_sys > /etc/modules-load.d/acer-control-center.conf
+modprobe ec_sys || echo "ec_sys is not available, so fan RPM will show --." >&2
+
 systemctl daemon-reload
 systemctl enable acer-control-center-helper.service
 systemctl restart acer-control-center-helper.service

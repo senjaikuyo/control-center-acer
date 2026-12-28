@@ -25,7 +25,8 @@ and other laptops on a Clevo board.
 - Custom fan control sets one fixed speed per fan, with no fan curve. Above
   90 °C the fans run automatically until they cool below 80 °C.
 - Keyboard effects other than static and breathe need a 3 zone RGB keyboard.
-- Fan RPM needs the `ec_sys` kernel module. Without it the RPM shows `--`.
+- Fan RPM comes from the `ec_sys` kernel module, which the helper installer
+  loads at every boot. Without it the RPM shows `--`.
 
 ## Install
 
