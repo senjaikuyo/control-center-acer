@@ -52,8 +52,8 @@ def main():
     app.setDesktopFileName("com.acer.ControlCenterLinux")
     folder = assets.default_dir()
     if assets.missing(folder):
-        message = (f"Artwork not found in {folder}\n\nRun: python3 "
-                   f"{SRC.parent}/scripts/extract_assets.py /path/to/cc-utama.zip")
+        message = (f"Artwork not found in {folder}\n\n"
+                   "Run install.sh again with cc-utama.zip in your Downloads folder.")
         print(message, file=sys.stderr)
         QMessageBox.critical(None, "Control Center", message)
         return 1

@@ -1,0 +1,46 @@
+# TUXEDO's keyboard and IO drivers, only the modules a Clevo laptop needs, with
+# the vendor check removed. Upstream refuses to load on other brands that have a
+# 13th generation or newer Intel CPU. TUXEDO has not tested this use.
+pkgname=tuxedo-drivers-clevo-dkms
+pkgver=4.26.1
+pkgrel=1
+pkgdesc='TUXEDO drivers for Clevo laptops of other brands (vendor check removed)'
+arch=('x86_64')
+url='https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers'
+license=('GPL-2.0-or-later')
+depends=('dkms')
+makedepends=('git')
+provides=("tuxedo-drivers-dkms=$pkgver")
+conflicts=('tuxedo-drivers-dkms' 'tuxedo-drivers-nocompatcheck-dkms' 'tuxedo-keyboard-dkms')
+source=("tuxedo-drivers::git+$url.git#commit=be20bb8a180ce265f0bf189e9f6e1046bdf908fb")
+sha256sums=('SKIP')
+
+# module name : folder inside the source
+_modules=(tuxedo_compatibility_check:tuxedo_compatibility_check tuxedo_keyboard:
+          clevo_acpi: clevo_wmi: tuxedo_io:tuxedo_io)
+
+prepare() {
+    local check="$srcdir/tuxedo-drivers/src/tuxedo_compatibility_check/tuxedo_compatibility_check.c"
+    sed -i '/^bool tuxedo_is_compatible(void) {$/a\\treturn true;' "$check"
+    # Stop here if upstream changed and the line above no longer matched.
+    grep -qx $'\treturn true;' <(grep -A1 -x 'bool tuxedo_is_compatible(void) {' "$check")
+}
+
+package() {
+    local target="$pkgdir/usr/src/$pkgname-$pkgver" entry index=0
+    install -d "$target"
+    cp -r "$srcdir/tuxedo-drivers/src/." "$target/"
+    printf '%s\n' 'obj-m += tuxedo_keyboard.o clevo_acpi.o clevo_wmi.o' \
+        'obj-y += tuxedo_compatibility_check/ tuxedo_io/' > "$target/Kbuild"
+    {
+        echo "PACKAGE_NAME=$pkgname"
+        echo "PACKAGE_VERSION=$pkgver"
+        echo 'AUTOINSTALL=yes'
+        for entry in "${_modules[@]}"; do
+            echo "BUILT_MODULE_NAME[$index]=${entry%:*}"
+            echo "BUILT_MODULE_LOCATION[$index]=${entry#*:}"
+            echo "DEST_MODULE_LOCATION[$index]=/kernel/lib/"
+            index=$((index + 1))
+        done
+    } > "$target/dkms.conf"
+}
