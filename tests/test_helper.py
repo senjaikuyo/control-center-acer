@@ -5,7 +5,7 @@ import time
 import pytest
 
 from conftest import write
-from helper.daemon import Helper, serve
+from helper.daemon import Helper, admin_group, serve
 from hw import client, clevo, inputdev
 
 
@@ -177,3 +177,15 @@ def test_socket_round_trip(make, tmp_path):
         thread.join(timeout=5)
     assert not thread.is_alive() and not path.exists()
     assert json.loads(helper.state_path.read_text())["power_mode"] == "performance"
+
+
+def test_admin_group_is_wheel_or_sudo():
+    def only(*names):
+        def lookup(name):
+            if name not in names:
+                raise KeyError(name)
+        return lookup
+
+    assert admin_group(only("wheel", "sudo")) == "wheel"
+    assert admin_group(only("sudo")) == "sudo"
+    assert admin_group(only()) is None

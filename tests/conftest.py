@@ -11,6 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from hw import clevo, inputdev  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def plasma(monkeypatch):
+    """The desktop of the machine running the tests must not change them."""
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+
+
 class FakeEc:
     """Answers the tuxedo_io requests the way the driver does."""
 

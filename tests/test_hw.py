@@ -93,6 +93,34 @@ def test_touchpad_picks_only_touchpads():
     assert writes[0][-1] == "false"
 
 
+def test_gnome_night_light(monkeypatch):
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "ubuntu:GNOME")
+    calls, run = recorder([("night-light-enabled", "true"), ("night-light-temperature", "uint32 3500")])
+    desktop.set_night_light(10, run=run)
+    assert {c[0] for c in calls} == {"gsettings"}
+    assert [c[-1] for c in calls] == ["false", "0.0", "24.0", "3500", "true"]
+    calls.clear()
+    assert desktop.night_light(run=run) == 10
+
+
+def test_gnome_touchpad(monkeypatch):
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+    calls, run = recorder([("send-events", "'disabled'")])
+    paths = desktop.touchpads(run=run)
+    assert desktop.touchpad_enabled(run=run, paths=paths) is False
+    calls.clear()
+    desktop.set_touchpad(True, run=run, paths=paths)
+    assert [c[1] for c in calls] == ["set"] and calls[0][-1] == "enabled"
+
+
+def test_plasma_5_tools(monkeypatch):
+    monkeypatch.setattr(desktop.shutil, "which", lambda name: name if name.endswith("5") else None)
+    calls, run = recorder()
+    desktop.set_night_light(0, run=run)
+    assert calls[0][0] == "kwriteconfig5" and "--notify" not in calls[0]
+    assert calls[-1][:3] == ("busctl", "--user", "emit")
+
+
 def test_airplane_and_volume():
     radios = {"rfkilldevices": [{"soft": "blocked"}, {"soft": "blocked"}]}
     _, run = recorder([("--json", json.dumps(radios)), ("get-volume", "Volume: 0.45 [MUTED]")])

@@ -33,4 +33,6 @@ systemctl daemon-reload
 systemctl enable acer-control-center-helper.service
 systemctl restart acer-control-center-helper.service
 
-echo "Helper installed. Members of the 'wheel' group are able to use it."
+group=wheel
+getent group wheel >/dev/null || group=sudo
+echo "Helper installed. Members of the '$group' group are able to use it."

@@ -349,6 +349,18 @@ def _suspended_time():
     return time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic()
 
 
+def admin_group(lookup=grp.getgrnam):
+    """The group that may use sudo: wheel on Arch and Fedora, sudo on Ubuntu."""
+    for name in ("wheel", "sudo"):
+        try:
+            lookup(name)
+            return name
+        except KeyError:
+            pass
+    log.warning("no wheel or sudo group, only root can use the helper")
+    return None
+
+
 def serve(helper, socket_path=SOCKET_PATH, group="wheel", should_stop=lambda: False):
     path = Path(socket_path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -408,7 +420,7 @@ def main():
         return 1
     helper = Helper(device)
     helper.apply_saved()
-    serve(helper, should_stop=lambda: bool(stop))
+    serve(helper, group=admin_group(), should_stop=lambda: bool(stop))
     return 0
 
 
