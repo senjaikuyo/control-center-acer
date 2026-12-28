@@ -67,6 +67,8 @@ screen. To update later, run `git pull` and `./install.sh` in that folder.
 - Swap Win-Fn and Override Boot Effect do not work. Custom fan mode sets one
   fixed speed per fan.
 - Extra keyboard effects need a 3 zone RGB keyboard.
+- On Fedora the fan RPM shows `--`, because its kernel lacks `ec_sys`. Fan
+  control does not depend on it.
 - Something missing? Run `sudo python3 scripts/check_hardware.py` and report
   the output.
 
