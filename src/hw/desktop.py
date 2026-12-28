@@ -57,15 +57,15 @@ def touchpads(run=run):
             if _property(f"{_INPUT}/{n}", "org.kde.KWin.InputDevice", "touchpad", run)]
 
 
-def touchpad_enabled(run=run):
-    found = touchpads(run)
+def touchpad_enabled(run=run, paths=None):
+    found = touchpads(run) if paths is None else paths
     if not found:
         return None
     return all(_property(p, "org.kde.KWin.InputDevice", "enabled", run) for p in found)
 
 
-def set_touchpad(enabled, run=run):
-    for path in touchpads(run):
+def set_touchpad(enabled, run=run, paths=None):
+    for path in touchpads(run) if paths is None else paths:
         run("busctl", "--user", "set-property", _KWIN, path, "org.kde.KWin.InputDevice",
             "enabled", "b", "true" if enabled else "false")
 

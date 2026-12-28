@@ -1,49 +1,39 @@
 # Acer Control Center (Linux Edition)
 
-A lightweight, modern, and native Linux replication of **Acer Control Center 3.0** designed for Acer Aspire 7 (A715 series), Acer ALG series, and Clevo-based gaming laptops on Arch Linux and other distributions.
+The Windows Control Center of Clevo based Acer laptops, rebuilt for Arch Linux
+with KDE Plasma 6. Written in Python with PySide6 and QML.
 
-Built with **Python 3 + GTK4 / Libadwaita** and integrates with the Clevo/Tuxedo hardware D-Bus interface.
+It is tested against fake hardware and off-screen rendering only. It has not run
+on a real laptop yet.
 
----
+Target hardware: Acer Aspire 7 (A715-59G, A715-79G) with i5-13420H and RTX 3050,
+and other laptops on a Clevo board.
 
-## Features
+## Pages
 
-- **Acer Control Center 3.0 Dark Gaming Aesthetics:** Neon cyan accents, card-based layout, and sleek hardware gauges.
-- **Dual Fan Speed Control:**
-  - Automatic firmware curve mode.
-  - Manual sliders for CPU (Fan 0) and GPU (Fan 1) (20% – 100%).
-  - 1-Click **Turbo Mode** (100% full fan blast for heavy gaming and rendering).
-- **Power & Thermal Modes:**
-  - 🌿 **Quiet / Eco** (Power saver, silent acoustics)
-  - ⚖️ **Balanced** (Optimal day-to-day work & battery)
-  - ⚡ **Performance** (High CPU frequency scaling)
-  - 🚀 **Turbo** (Max boost & max fans)
-- **Live Hardware Monitoring (Zero Lag):**
-  - Real-time CPU per-core temperature & clock frequency.
-  - Real-time NVIDIA GPU temperature via direct NVML (C library, 0.1ms latency).
-- **Ultra Lightweight:**
-  - Consumes only ~15–20 MB RAM.
-  - Instant launch (<0.2s).
-  - Native Wayland (Hyprland, Niri, KDE Plasma) and X11 support.
+- **System:** CPU and GPU clock, temperature and load, power modes, fan control
+  (automatic, maximum, custom per fan), memory and storage, Win key lock, Fn lock,
+  touchpad, camera, airplane mode, lock lights, blue light filter, screen
+  brightness and volume.
+- **LED Keyboard:** colour, brightness, effects and a sleep timer.
+- **FlexiCharger:** maximum, recommended (70 to 80 %) or custom charge limits.
 
----
+## Differences from Windows
 
-## Hardware Compatibility
+- Swap Win-Fn and Override Boot Effect are shown but cannot be used.
+- There is no FlexiKey page.
+- Custom fan control sets one fixed speed per fan, with no fan curve. Above
+  90 °C the fans run automatically until they cool below 80 °C.
+- Keyboard effects other than static and breathe need a 3 zone RGB keyboard.
+- Fan RPM needs the `ec_sys` kernel module. Without it the RPM shows `--`.
 
-Specifically tested and optimized for:
-- **Acer Aspire 7 (A715-59G, A715-79G)** (Intel 13th Gen i5-13420H + NVIDIA RTX 3050)
-- **Acer ALG Series**
-- Any laptop using **Clevo internal motherboard hardware** with `CLV0001` ACPI.
+## Install
 
----
+### 1. Packages
 
-## Rebuild in progress
-
-The interface is being rebuilt. The new hardware layer (`src/hw`, `src/helper`)
-is ready and tested against fake hardware only. The old GTK interface (`src/ui`)
-still runs on `tailord` and does not use it yet.
-
-## Prerequisites (Arch Linux, KDE Plasma 6)
+```bash
+sudo pacman -S --needed pyside6 qt6-declarative wireplumber util-linux
+```
 
 ```bash
 yay -S tuxedo-drivers-dkms linux-headers
@@ -51,7 +41,23 @@ yay -S tuxedo-drivers-dkms linux-headers
 
 Use the headers that match your kernel (for example `linux-zen-headers`).
 
-Check what your laptop supports. This reads only and changes nothing:
+Optional: `power-profiles-daemon` (the power modes also switch the system power
+profile) and `nvidia-utils` (GPU readings).
+
+### 2. Artwork
+
+The window uses the pictures of your own Windows Control Center. They are not
+part of this repository. While still on Windows, put `CC40.exe` and `KBLED.dll`
+into a zip with PowerShell and keep that file:
+
+```powershell
+$app = (Get-AppxPackage CLEVOCO.FnhotkeysandOSD).InstallLocation
+Compress-Archive "$app\FnKey\CC40\CC40.exe", "$app\FnKey\CC40\KBLED.dll" "$HOME\Desktop\cc-utama.zip"
+```
+
+### 3. Check the hardware
+
+This reads only and changes nothing:
 
 ```bash
 sudo modprobe ec_sys
@@ -61,35 +67,37 @@ sudo modprobe ec_sys
 sudo python3 scripts/check_hardware.py
 ```
 
-Install the root helper for the new hardware layer. It replaces `tailord` for
-fan and power control, so stop `tailord` first. The old interface then loses its
-controls:
+### 4. Root helper
+
+The helper does the fan, power, battery, camera and keyboard work. It refuses to
+start next to `tailord` or `tccd`, so disable those first. Members of the `wheel`
+group are able to use it.
 
 ```bash
 sudo ./packaging/install-helper.sh
 ```
 
-The old interface needs `tailord`, which you build from
-[tuxedo-rs](https://github.com/AaronErhardt/tuxedo-rs). According to the
-`tailord` source, a manual or turbo fan speed set there lasts one second before
-the automatic curve returns.
-
-Run the tests with `pytest tests`.
-
-## Installation
+### 5. The window
 
 ```bash
-git clone https://github.com/<your-username>/acer-control-center-linux.git
-cd acer-control-center-linux
-./install.sh
+./install.sh ~/Downloads/cc-utama.zip
 ```
 
-Launch it from your app launcher (search **Acer Control Center**) or run:
+Open **Acer Control Center** from the app menu, or run `acer-control-center`.
+It starts in full screen. Press Esc for a normal window.
+
+The text uses Segoe UI when that font is installed, and Noto Sans or Open Sans
+otherwise.
+
+## Development
+
 ```bash
-acer-control-center
+pytest tests
 ```
 
----
+`src/hw` reads and writes the hardware, `src/helper` is the root service,
+`src/app` is the window. The old GTK interface in `src/ui` and `src/backend` is
+no longer used.
 
 ## License
 
