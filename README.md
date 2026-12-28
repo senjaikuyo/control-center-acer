@@ -97,8 +97,7 @@ pytest tests
 ```
 
 `src/hw` reads and writes the hardware, `src/helper` is the root service,
-`src/app` is the window. The old GTK interface in `src/ui` and `src/backend` is
-no longer used.
+`src/app` is the window.
 
 ## License
 
