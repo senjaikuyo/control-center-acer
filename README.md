@@ -30,7 +30,7 @@ Turn Secure Boot off in the BIOS. Then run the line for your system.
 Arch:
 
 ```bash
-sudo pacman -S --needed git && git clone https://github.com/senjaikuyo/control-center-acer && control-center-acer/install.sh
+sudo pacman -S --needed --noconfirm git && git clone https://github.com/senjaikuyo/control-center-acer && control-center-acer/install.sh
 ```
 
 Ubuntu 24.04 or newer:
