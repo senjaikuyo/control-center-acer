@@ -53,7 +53,7 @@ def main():
     folder = assets.default_dir()
     if assets.missing(folder):
         message = (f"Artwork not found in {folder}\n\n"
-                   "Run install.sh again with cc-utama.zip in your Downloads folder.")
+                   "Run install.sh again.")
         print(message, file=sys.stderr)
         QMessageBox.critical(None, "Control Center", message)
         return 1

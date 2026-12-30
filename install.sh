@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Set up Acer Control Center on Arch, Ubuntu, Debian or Fedora. Run as your normal user.
-# Usage: ./install.sh [/path/to/cc-utama.zip]
+# Usage: ./install.sh
 # Running it again updates an existing install.
 set -euo pipefail
 
@@ -24,30 +24,13 @@ for service in tailord tccd; do
     fi
 done
 
-# The pictures come from your Windows Control Center. Find them before
-# anything gets installed.
-zip=""
-if [[ $# -gt 0 ]]; then
-    zip="$1"
-    [[ -e $zip ]] || stop "not found: $zip"
-else
-    for folder in "$(xdg-user-dir DOWNLOAD 2>/dev/null || true)" "$HOME/Downloads" "$HOME/Unduhan" "$DIR" "$PWD"; do
-        if [[ -n $folder && -f $folder/cc-utama.zip ]]; then
-            zip="$folder/cc-utama.zip"
-            break
-        fi
-    done
-fi
-[[ -n $zip || -d $APP/assets/cc40 ]] \
-    || stop "cc-utama.zip not found. Put it in your Downloads folder and run this again. See README.md."
-
 say "Installing packages"
 venv=no
 case $distro in
 arch)
     kernel="$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)" \
         || stop "restart the computer first (the kernel was updated), then run this again."
-    sudo pacman -S --needed base-devel git python pyside6 qt6-declarative wireplumber util-linux dkms "$kernel-headers" \
+    sudo pacman -S --needed --noconfirm base-devel git python pyside6 qt6-declarative wireplumber util-linux dkms "$kernel-headers" \
         || stop "pacman failed. Run 'sudo pacman -Syu', restart, then run this again."
     ;;
 debian)
@@ -99,18 +82,20 @@ if ! driver_installed; then
     cat <<'NOTE'
 The fans and the keyboard need TUXEDO's kernel driver. It refuses to load on
 other brands, so it is installed here with that check removed. TUXEDO has not
-tested it on your laptop. Use it at your own risk.
+tested it on your laptop.
 NOTE
     if mokutil --sb-state 2>/dev/null | grep -q enabled; then
         echo "Secure Boot is on. Turn it off in the BIOS, or the driver will not load."
     fi
-    answer=""
-    read -rp "Install the driver? [y/N] " answer || true
-    [[ $answer == [yY]* ]] || stop "stopped. The app cannot work without the driver."
+    # TUXEDO's own Arch package does not load here and would block ours.
+    if [[ $distro == arch ]] && pacman -Qq tuxedo-drivers-dkms >/dev/null 2>&1; then
+        sudo pacman -R --noconfirm tuxedo-drivers-dkms \
+            || stop "could not remove tuxedo-drivers-dkms. Remove it, then run this again."
+    fi
     build="$(mktemp -d)"
     if [[ $distro == arch ]]; then
         cp "$DIR/packaging/driver/PKGBUILD" "$DIR/packaging/driver/dkms-tree.sh" "$build/"
-        (cd "$build" && makepkg -si) || stop "the driver did not install. See the messages above."
+        (cd "$build" && makepkg -si --noconfirm) || stop "the driver did not install. See the messages above."
     else
         # The PKGBUILD is the one place that names the source and its version.
         read -r name version url commit < <(. "$DIR/packaging/driver/PKGBUILD"
@@ -133,20 +118,16 @@ dkms status -k "$(uname -r)" | grep -q '^tuxedo-drivers.*installed' \
 reboot=no
 sudo modprobe -a clevo_acpi clevo_wmi tuxedo_io || reboot=yes
 
-if [[ -n $zip ]]; then
-    say "Copying the pictures from $zip"
-    ACC_ASSETS="$APP/assets" /usr/bin/python3 "$DIR/scripts/extract_assets.py" "$zip"
-fi
-
 say "Installing the background helper"
 sudo bash "$DIR/packaging/install-helper.sh"
 
 say "Installing the app"
 # A copy, so the app keeps working when this folder is moved or deleted.
-rm -rf "$APP/app"
+rm -rf "$APP/app" "$APP/assets"
 mkdir -p "$APP/app" "$HOME/.local/bin" "$DATA/applications" "$DATA/icons/hicolor/128x128/apps"
 cp -r "$DIR/src/." "$APP/app/"
 find "$APP/app" -name __pycache__ -type d -prune -exec rm -rf {} +
+cp -r "$DIR/artwork" "$APP/assets"
 cp "$DIR/assets/icon.png" "$DATA/icons/hicolor/128x128/apps/acer-control-center.png"
 
 cat << LAUNCHER > "$HOME/.local/bin/acer-control-center"
@@ -180,5 +161,8 @@ if [[ $reboot == yes ]]; then
     say "Done. Restart the computer, then open 'Acer Control Center' from the app menu."
     echo "If the fans still do not show, turn Secure Boot off."
 else
-    say "Done. Open 'Acer Control Center' from the app menu."
+    say "Done. 'Acer Control Center' is in the app menu. Esc leaves full screen."
+    if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] && id -nG | grep -qw "$group"; then
+        setsid -f "$HOME/.local/bin/acer-control-center" >/dev/null 2>&1 || true
+    fi
 fi

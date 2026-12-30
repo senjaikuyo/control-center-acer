@@ -25,16 +25,7 @@ ls /sys/bus/acpi/devices /sys/bus/wmi/devices | grep -iE "CLV0001|ABBC0F6B"
 
 ## Install
 
-**1. On Windows**, paste this into PowerShell. It puts `cc-utama.zip` on your
-Desktop. Copy that file to the Downloads folder of your Linux system.
-
-```powershell
-$d = (Get-AppxPackage CLEVOCO.FnhotkeysandOSD).InstallLocation + "\FnKey\CC40"; Copy-Item "$d\CC40.exe", "$d\KBLED.dll" $env:TEMP; Compress-Archive "$env:TEMP\CC40.exe", "$env:TEMP\KBLED.dll" "$HOME\Desktop\cc-utama.zip" -Force
-```
-
-**2. Turn Secure Boot off** in the BIOS.
-
-**3. On Linux**, run the line for your system.
+Turn Secure Boot off in the BIOS. Then run the line for your system.
 
 Arch:
 
@@ -54,14 +45,15 @@ Fedora:
 sudo dnf install -y git && git clone https://github.com/senjaikuyo/control-center-acer && control-center-acer/install.sh
 ```
 
-Then open **Acer Control Center** from the app menu. Press Esc to leave full
-screen. To update later, run `git pull` and `./install.sh` in that folder.
+It asks for your password, installs everything and opens the app. Press Esc to
+leave full screen. To update later, run `git pull` and `./install.sh` in that
+folder.
 
 ## Good to know
 
-- The installer asks before it adds TUXEDO's driver with the brand check
-  removed. The original driver does not load on this laptop, and TUXEDO has not
-  tested the changed one.
+- The installer adds TUXEDO's driver with the brand check removed. The original
+  driver does not load on this laptop, and TUXEDO has not tested the changed
+  one. It replaces the `tuxedo-drivers-dkms` package if you have it.
 - The blue light filter needs KDE Plasma or GNOME. The touchpad switch needs
   GNOME, or KDE Plasma on Wayland.
 - Swap Win-Fn and Override Boot Effect do not work. Custom fan mode sets one
@@ -75,3 +67,6 @@ screen. To update later, run `git pull` and `./install.sh` in that folder.
 ## Development
 
 `pytest tests`. License: MIT.
+
+The pictures in `artwork/` come from the vendor's Windows Control Center. They
+belong to their owner, and the MIT license does not cover them.

@@ -274,3 +274,8 @@ def test_window_loads_without_qml_warnings(tmp_path):
                             text=True, env=env, timeout=60)
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
+
+
+
+def test_the_repository_ships_every_picture():
+    assert assets.missing(SRC.parent / "artwork") == []

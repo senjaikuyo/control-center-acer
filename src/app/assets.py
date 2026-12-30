@@ -1,7 +1,8 @@
 """The artwork the window uses, and where it lives on this machine.
 
-The pictures belong to the vendor, so scripts/extract_assets.py copies them
-from the user's own Control Center instead of shipping them here.
+The pictures are the vendor's. The repository keeps them in artwork/, and
+install.sh copies them next to the app. scripts/extract_assets.py makes that
+folder from a Windows Control Center.
 """
 
 import os
